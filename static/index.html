@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Coding - Cloud Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar glass-panel">
+            <div class="sidebar-header">
+                <h2>🚀 Vibe Tool</h2>
+                <p>Cloud Manager</p>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-target="dashboard"><span class="icon">📊</span> Dashboard</button>
+                <button class="nav-btn" data-target="drive-copy"><span class="icon">⚡</span> GDrive Copy</button>
+                <button class="nav-btn" data-target="cross-copy"><span class="icon">🔄</span> Cross-Account Copy</button>
+                <button class="nav-btn" data-target="universal-dl"><span class="icon">📥</span> Universal DL</button>
+                <button class="nav-btn" data-target="course-export"><span class="icon">📋</span> Xuất Lộ trình (Sheets)</button>
+                <button class="nav-btn" data-target="settings"><span class="icon">⚙️</span> Cài đặt (Auth)</button>
+            </nav>
+            <div class="sidebar-footer">
+                <div id="auth-status-badge" class="badge warning">Đang kiểm tra Auth...</div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view-section active glass-panel">
+                <div class="section-header">
+                    <h1>Chào mừng đến với Vibe Tool</h1>
+                    <p>Hãy chọn công cụ từ menu bên trái để bắt đầu.</p>
+                </div>
+                <div class="grid-cards">
+                    <div class="card glass-card" onclick="switchView('drive-copy')">
+                        <div class="card-icon">⚡</div><h3>Google Drive Copy</h3>
+                        <p>Copy Server-to-Server siêu tốc (Max 2GB/s). Không tốn băng thông máy.</p>
+                    </div>
+                    <div class="card glass-card" onclick="switchView('universal-dl')">
+                        <div class="card-icon">📥</div><h3>Universal Downloader</h3>
+                        <p>Tải file đa luồng từ Direct Link, Fshare, Mega, Drive max speed.</p>
+                    </div>
+                    <div class="card glass-card" onclick="switchView('cross-copy')">
+                        <div class="card-icon">🔄</div><h3>Cross-Account Copy</h3>
+                        <p>Sao chép file từ Tài khoản A sang Tài khoản B (Server-to-Server) 1 cú click.</p>
+                    </div>
+                    <div class="card glass-card" onclick="switchView('course-export')">
+                        <div class="card-icon">📋</div><h3>Xuất Lộ trình (Sheets)</h3>
+                        <p>Quét cấu trúc khoá học Drive và tạo danh sách bài học trên Google Sheets.</p>
+                    </div>
+                    <div class="card glass-card" onclick="switchView('settings')">
+                        <div class="card-icon">🔑</div><h3>Xác thực Drive</h3>
+                        <p>Cấp quyền để sử dụng các tính năng liên quan tới Google Drive.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GDrive Copy View -->
+            <section id="drive-copy" class="view-section glass-panel">
+                <div class="section-header"><h1>⚡ Google Drive Copy</h1><p>Copy trực tiếp file/folder từ 1 link share sang Drive cá nhân của bạn.</p></div>
+                <div class="form-container">
+                    <div class="form-group"><label for="copy-url">Link hoặc ID File/Folder được chia sẻ</label><input type="text" id="copy-url" placeholder="Nhập Google Drive URL..."></div>
+                    <div class="form-group"><label for="copy-threads">Số luồng copy đồng thời</label><input type="number" id="copy-threads" value="15" min="1" max="50"></div>
+                    <div class="form-group"><label for="copy-dest">Link hoặc ID Thư mục Đích (Shared Drive / Root)</label><input type="text" id="copy-dest" placeholder="Nhập thư mục đích (Tùy chọn)..."></div>
+                    <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+                        <input type="checkbox" id="copy-use-sa" style="width: 20px; height: 20px;">
+                        <label for="copy-use-sa" style="margin: 0; color: #ffeb3b; font-weight: bold;">🔥 Chế độ Bạo Chúa: Bật dàn Service Accounts (Vượt Limit 750GB)</label>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #8b949e; margin-bottom: 1rem; margin-top: 0.5rem;">Lưu ý: Bạn phải Copy vào <strong>Bộ nhớ dùng chung (Shared Drive)</strong> nếu dùng tính năng này.</p>
+                    <button class="btn primary-btn" id="btn-start-copy">Bắt đầu Copy Siêu Tốc</button>
+                    <div id="copy-message" class="message-box hidden"></div>
+                </div>
+            </section>
+
+            <!-- Cross-Account Copy View -->
+            <section id="cross-copy" class="view-section glass-panel">
+                <div class="section-header"><h1>🔄 Cross-Account Copy</h1><p>Sao chép siêu tốc từ tài khoản Nguồn (có file) sang tài khoản Đích (lưu trữ) mà không tốn dung lượng máy.</p></div>
+                <div class="form-container">
+                    <div class="form-group"><label for="cross-url">Link hoặc ID File/Folder (Share cho tài khoản Nguồn)</label><input type="text" id="cross-url" placeholder="Nhập Google Drive URL..."></div>
+                    <div class="form-group"><label for="cross-threads">Số luồng copy đồng thời</label><input type="number" id="cross-threads" value="15" min="1" max="50"></div>
+                    <div style="display:flex; gap:10px; margin-bottom: 1rem;">
+                        <span id="cross-src-badge" class="badge danger">Nguồn: Chưa Auth</span>
+                        <span id="cross-dest-badge" class="badge danger">Đích: Chưa Auth</span>
+                    </div>
+                    <button class="btn primary-btn" id="btn-start-cross">Bắt đầu Cross-Copy</button>
+                    <div id="cross-message" class="message-box hidden"></div>
+                </div>
+            </section>
+
+            <!-- Universal DL View -->
+            <section id="universal-dl" class="view-section glass-panel">
+                <div class="section-header"><h1>📥 Universal Multi-Thread Downloader</h1><p>Tự động chia nhỏ và mở max luồng kết nối tải file về máy tính.</p></div>
+                <div class="form-container">
+                    <div class="form-group"><label for="dl-url">URL (Direct Link)</label><input type="text" id="dl-url" placeholder="Nhập đường dẫn tải xuống..."></div>
+                    <div class="form-group"><label for="dl-output">Tên file lưu lại (VD: file.zip)</label><input type="text" id="dl-output" value="downloaded_file" placeholder="Tên tệp..."></div>
+                    <div class="form-group"><label for="dl-threads">Số luồng kết nối</label><input type="number" id="dl-threads" value="16" min="1" max="128"></div>
+                    <button class="btn primary-btn" id="btn-start-dl">Bắt đầu Tải File</button>
+                    <div id="dl-message" class="message-box hidden"></div>
+                </div>
+            </section>
+
+            <!-- Course Export View -->
+            <section id="course-export" class="view-section glass-panel">
+                <div class="section-header"><h1>📋 Xuất Lộ trình Khoá học (Sheets)</h1><p>Quét toàn bộ cấu trúc thư mục Drive và tạo danh sách bài học trên Google Sheets cực kỳ rõ ràng.</p></div>
+                <div class="form-container">
+                    <div class="form-group"><label for="export-url">URL Thư mục Khoá học (Google Drive)</label><input type="text" id="export-url" placeholder="Dán link folder Drive vào đây..."></div>
+                    <div class="form-group"><label for="export-sheet-name">Tên Google Sheet (Tùy chọn)</label><input type="text" id="export-sheet-name" placeholder="Mặc định: Lộ trình - [Tên Thư mục]"></div>
+                    <div style="background: rgba(88, 166, 255, 0.1); padding: 10px; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem; color: #58a6ff;">
+                        💡 <strong>Mẹo:</strong> Sau khi xuất xong, bạn sẽ nhận được link Google Sheet đã được định dạng sẵn in đậm, kẻ bảng và có link học bên cạnh.
+                    </div>
+                    <button class="btn primary-btn" id="btn-start-export">Bắt đầu Quét &amp; Xuất Sheets</button>
+                    <div id="export-message" class="message-box hidden"></div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="settings" class="view-section glass-panel">
+                <div class="section-header"><h1>⚙️ Cài đặt (Đăng nhập 2 Tài khoản)</h1><p>Phục vụ cho tính năng Cross-Account Copy. Hãy đăng nhập đủ 2 tài khoản.</p></div>
+                <div class="grid-cards" style="margin-bottom: 1.5rem;">
+                    <div class="card glass-card">
+                        <h3>Tài Khoản Nguồn (Source)</h3><p>Tài khoản được người khác cấp quyền Xem/Tải file.</p>
+                        <p id="settings-src-status" style="margin: 10px 0; color: #ff7b72;">🔴 Chưa kết nối</p>
+                        <button class="btn primary-btn" id="btn-login-src">Đăng nhập Nguồn</button>
+                    </div>
+                    <div class="card glass-card">
+                        <h3>Tài Khoản Đích (Destination)</h3><p>Tài khoản cá nhân của bạn, đích đến chứa file copy (Cross-Account).</p>
+                        <p id="settings-dest-status" style="margin: 10px 0; color: #ff7b72;">🔴 Chưa kết nối</p>
+                        <button class="btn primary-btn" id="btn-login-dest">Đăng nhập Đích</button>
+                    </div>
+                    <div class="card glass-card">
+                        <h3>🤖 Quản trị Service Accounts (Bot)</h3>
+                        <p>Nhập file JSON tải từ Google Cloud vào đây (Có thể dán 1 mảng <code>[{}, {}]</code> hoặc dán nhiều dòng JSON minified).</p>
+                        <textarea id="sa-input-text" rows="4" placeholder="Dán mã SA JSON vào đây..." style="width: 100%; margin: 10px 0; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: white; resize: vertical;"></textarea>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <button class="btn secondary-btn" id="btn-add-sa" style="background:#3fb950; color:white; border:none;">Lưu Bot Mới</button>
+                            <button class="btn secondary-btn" id="btn-clear-sa" style="background:#ff7b72; color:white; border:none;">Xoá Tất Cả</button>
+                            <button class="btn secondary-btn" onclick="checkSAStatus()">Làm Mới</button>
+                        </div>
+                        <p id="settings-sa-status" style="margin: 15px 0 0 0; color: #58a6ff; font-weight: bold; font-size: 1.2rem;">Kích hoạt: 0 Bots</p>
+                    </div>
+                </div>
+                <div id="auth-message" class="message-box hidden"></div>
+            </section>
+        </main>
+    </div>
+    <div id="toast-container"></div>
+    <script src="/static/main.js"></script>
+</body>
+</html>

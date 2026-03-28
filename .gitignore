@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Tokens & Credentials (QUAN TRỌNG: không push lên GitHub!)
+token.json
+token_src.json
+token_dest.json
+credentials.json
+accounts/
+
+# Downloads
+downloads/
+downloaded_file*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Backup jobs data
+backup_jobs.json

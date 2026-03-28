@@ -1,0 +1,10 @@
+fshare:
+  email: "your_fshare_email@example.com"
+  password: "your_fshare_password"
+
+dropbox:
+  access_token: "your_dropbox_access_token"
+
+mega:
+  email: "optional_mega_email"
+  password: "optional_mega_password"
